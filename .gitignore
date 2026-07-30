@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+data-pipeline/raw/
+__pycache__/
+.DS_Store

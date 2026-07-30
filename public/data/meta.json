@@ -1,0 +1,17 @@
+{
+  "source": "https://data.cdc.gov/api/views/xkb8-kh2a/rows.csv?accessType=DOWNLOAD",
+  "sourcePage": "https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm",
+  "downloaded": "2026-07-30",
+  "dataThrough": "2026-02",
+  "priorPeriod": "2025-02",
+  "jurisdictions": 53,
+  "drugSpecificJurisdictions": 47,
+  "noDrugSpecific": [
+    "FL",
+    "LA",
+    "NC",
+    "ND",
+    "NV",
+    "OR"
+  ]
+}
