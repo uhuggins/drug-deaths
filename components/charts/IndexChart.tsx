@@ -12,9 +12,8 @@ const H = 560;
 const M = { top: 34, right: 60, bottom: 30, left: 52 };
 
 /**
- * Replication of the notebook's D3 index chart: every jurisdiction's deaths
- * relative to a movable reference month. In log space, re-indexing is a pure
- * vertical translation — the original's transform trick, kept intact.
+ * A D3 index chart: every jurisdiction's deaths relative to a movable
+ * reference month. In log space, re-indexing is a pure vertical translation.
  */
 export default function IndexChart() {
   const data = useData();
@@ -114,12 +113,7 @@ export default function IndexChart() {
       title="Every state, indexed to a month you choose"
       subtitle="Each line is a jurisdiction's 12-month-ending death count relative to the reference month (=1.0×). Move your pointer to re-index; click to freeze; click a line to open that state below. Log scale."
       table={table}
-      source={
-        <>
-          <span>A modernized replication of the original notebook&apos;s index chart (after Mike Bostock&apos;s Index Chart).</span>
-          <a href="https://observablehq.com/@uma/drug-deaths">original</a>
-        </>
-      }
+      source={<span>After Mike Bostock&apos;s Index Chart.</span>}
     >
       <div ref={ref}>
         {model && (

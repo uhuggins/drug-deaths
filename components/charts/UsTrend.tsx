@@ -51,10 +51,11 @@ export default function UsTrend() {
       .y1((i) => y(od[i]!))
       .curve(curveMonotoneX);
     const idx = months.map((_, i) => i);
-    const peakI = od.indexOf(max(od, (d) => d ?? 0) ?? 0);
+    // peak is defined on the delay-adjusted series (reported counts run low at
+    // the provisional tail, which would misplace the peak in recent months)
+    const peakI = odPred.indexOf(max(odPred, (d) => d ?? 0) ?? 0);
     const lastI = months.length - 1;
-    const notebookI = months.indexOf("2020-12");
-    return { months, od, odPred, dates, x, y, lineGen, predGen, areaGen, idx, peakI, lastI, notebookI };
+    return { months, od, odPred, dates, x, y, lineGen, predGen, areaGen, idx, peakI, lastI };
   }, [data, width]);
 
   const move = (clientX: number, clientY: number, rect: DOMRect) => {
@@ -130,7 +131,11 @@ export default function UsTrend() {
             width={width}
             height={H}
             role="img"
-            aria-label="Line chart of 12-month-ending drug overdose deaths in the United States from 2015 to 2026, peaking at 111,466 in June 2023 and falling to 67,531 by February 2026."
+            aria-label={
+              model.peakI >= 0
+                ? `Line chart of 12-month-ending drug overdose deaths in the United States, peaking at ${fmtInt(model.odPred[model.peakI] ?? 0)} in ${ymShort(model.months[model.peakI])} and falling to ${fmtInt(model.odPred[model.lastI] ?? 0)} by ${ymShort(model.months[model.lastI])}.`
+                : "Line chart of 12-month-ending drug overdose deaths in the United States."
+            }
             tabIndex={0}
             onKeyDown={(e) => {
               if (!model) return;
@@ -236,44 +241,11 @@ export default function UsTrend() {
               strokeLinecap="round"
             />
 
-            {/* provenance: where the 2021 notebook ended */}
-            {model.notebookI >= 0 && (
-              <g>
-                <line
-                  x1={model.x(model.dates[model.notebookI])}
-                  x2={model.x(model.dates[model.notebookI])}
-                  y1={model.y(model.od[model.notebookI] ?? 0)}
-                  y2={H - M.bottom}
-                  stroke="var(--surge)"
-                  strokeWidth={1}
-                  opacity={0.55}
-                />
-                <text
-                  x={model.x(model.dates[model.notebookI]) + 5}
-                  y={H - M.bottom - 22}
-                  fill="var(--surge)"
-                  fontSize={10.5}
-                  fontWeight={600}
-                >
-                  2021 notebook
-                </text>
-                <text
-                  x={model.x(model.dates[model.notebookI]) + 5}
-                  y={H - M.bottom - 10}
-                  fill="var(--surge)"
-                  fontSize={10.5}
-                  fontWeight={600}
-                >
-                  data ended here
-                </text>
-              </g>
-            )}
-
-            {/* peak annotation */}
+            {/* peak annotation — on the delay-adjusted series */}
             <g>
               <circle
                 cx={model.x(model.dates[model.peakI])}
-                cy={model.y(model.od[model.peakI]!)}
+                cy={model.y(model.odPred[model.peakI]!)}
                 r={4.5}
                 fill="var(--accent)"
                 stroke="var(--surface)"
@@ -281,17 +253,17 @@ export default function UsTrend() {
               />
               <text
                 x={model.x(model.dates[model.peakI])}
-                y={model.y(model.od[model.peakI]!) - 24}
+                y={model.y(model.odPred[model.peakI]!) - 24}
                 textAnchor="middle"
                 fill="var(--ink)"
                 fontSize={13}
                 fontWeight={700}
               >
-                {fmtInt(model.od[model.peakI]!)}
+                {fmtInt(model.odPred[model.peakI]!)}
               </text>
               <text
                 x={model.x(model.dates[model.peakI])}
-                y={model.y(model.od[model.peakI]!) - 10}
+                y={model.y(model.odPred[model.peakI]!) - 10}
                 textAnchor="middle"
                 fill="var(--ink-2)"
                 fontSize={11}

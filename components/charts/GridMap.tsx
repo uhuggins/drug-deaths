@@ -145,12 +145,7 @@ export default function GridMap() {
       }
       table={table}
       source={
-        <>
-          <span>
-            Tile map after the 2021 notebook&apos;s GridMap. NYC is reported separately from New York State in NVSS.
-          </span>
-          <a href="https://observablehq.com/@uma/drug-deaths">original</a>
-        </>
+        <span>NYC is reported separately from New York State in NVSS.</span>
       }
     >
       <div ref={ref} style={{ position: "relative" }}>

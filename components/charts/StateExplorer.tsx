@@ -92,8 +92,8 @@ export default function StateExplorer() {
 
       <TrendPanel />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 0, columnGap: 20 }}>
-        <YearCompare />
-        <RatioPanel />
+        <YearCompare stateName={data.states.states[state]?.name ?? state} />
+        <RatioPanel stateName={data.states.states[state]?.name ?? state} />
       </div>
       {c.drugSpecific && <DrugMixPanel />}
     </div>
@@ -107,8 +107,8 @@ function TrendPanel() {
   const { ref, width } = useMeasure();
   const [tip, setTip] = useState<TooltipState | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const H = 320;
-  const M = { top: 40, right: 76, bottom: 28, left: 46 };
+  const H = 260;
+  const M = { top: 34, right: 72, bottom: 26, left: 46 };
 
   const model = useMemo(() => {
     if (!data || !width) return null;
@@ -142,8 +142,9 @@ function TrendPanel() {
 
   return (
     <ChartFrame
-      title={`Drug overdose deaths in ${name}, 2015–2026`}
-      subtitle="12-month-ending counts, reported."
+      title={`${name}: drug overdose deaths, 2015–2026`}
+      infoText="12-month-ending counts, reported. Each point is the count of deaths in the year ending that month, not a monthly total."
+      compact
       table={() => (
         <div className="table-wrap">
           <table className="data">
@@ -242,13 +243,13 @@ function TrendPanel() {
 }
 
 /* -------------------------------------------------- calendar-year compare */
-function YearCompare() {
+function YearCompare({ stateName }: { stateName: string }) {
   const data = useData();
   const { state } = useSelectedState();
   const { ref, width } = useMeasure();
   const [tip, setTip] = useState<TooltipState | null>(null);
-  const H = 300;
-  const M = { top: 16, right: 16, bottom: 30, left: 46 };
+  const H = 230;
+  const M = { top: 14, right: 16, bottom: 26, left: 44 };
 
   const model = useMemo(() => {
     if (!data || !width) return null;
@@ -275,8 +276,9 @@ function YearCompare() {
 
   return (
     <ChartFrame
-      title="The last three years, month by month"
-      subtitle="12-month-ending counts by calendar month — the original notebook's 2019-vs-2020 view, updated."
+      title={`${stateName}: last three years`}
+      infoText="12-month-ending counts by calendar month, so each of the three lines already smooths a rolling year of data."
+      compact
     >
       {model && (
         <div style={{ display: "flex", gap: 14, fontSize: 12.5, fontFamily: "var(--sans)", color: "var(--ink-2)" }}>
@@ -350,13 +352,13 @@ function YearCompare() {
 }
 
 /* ------------------------------------------------------------ ratio panel */
-function RatioPanel() {
+function RatioPanel({ stateName }: { stateName: string }) {
   const data = useData();
   const { state } = useSelectedState();
   const { ref, width } = useMeasure();
   const [tip, setTip] = useState<TooltipState | null>(null);
-  const H = 300;
-  const M = { top: 16, right: 40, bottom: 30, left: 42 };
+  const H = 230;
+  const M = { top: 14, right: 40, bottom: 26, left: 40 };
 
   const model = useMemo(() => {
     if (!data || !width) return null;
@@ -379,8 +381,9 @@ function RatioPanel() {
 
   return (
     <ChartFrame
-      title="Share of all deaths from drug overdose"
-      subtitle="Drug overdose deaths as a percentage of deaths from all causes — the original notebook's ratio measure, over the full record."
+      title={`${stateName}: share of all deaths`}
+      infoText="Drug overdose deaths as a percentage of deaths from all causes, over the full record."
+      compact
     >
       <div ref={ref}>
         {model && (
@@ -448,8 +451,8 @@ function DrugMixPanel() {
   const { state } = useSelectedState();
   const { ref, width } = useMeasure();
   const KEYS = ["synthetic", "meth", "cocaine", "natural", "heroin", "methadone"];
-  const PH = 110;
-  const PM = { top: 30, bottom: 6, left: 4, right: 50 };
+  const PH = 84;
+  const PM = { top: 26, bottom: 6, left: 4, right: 46 };
 
   const cols = width >= 700 ? 3 : width >= 440 ? 2 : 1;
   const pw = width ? (width - (cols - 1) * 14) / cols : 0;
@@ -482,8 +485,9 @@ function DrugMixPanel() {
 
   return (
     <ChartFrame
-      title={`What people are dying from in ${name}`}
-      subtitle="12-month-ending deaths involving each drug class. Y-scales differ by panel; classes overlap and do not sum to the total. Gaps are periods that failed data-quality criteria."
+      title={`${name}: what people are dying from`}
+      infoText="12-month-ending deaths involving each drug class. Y-scales differ by panel; classes overlap and do not sum to the total. Gaps are periods that failed data-quality criteria."
+      compact
     >
       <div ref={ref}>
         {model && (

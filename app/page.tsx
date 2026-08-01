@@ -36,22 +36,18 @@ function Masthead() {
   return (
     <header className="masthead">
       <p className="eyebrow">
-        <span>Vital statistics · Replication report</span>
+        <span>Vital statistics · Data report</span>
         <span className="tag">Updated {data ? ymLabel(data.meta.downloaded.slice(0, 7)) : "2026"}</span>
       </p>
       <h1>The Reversal</h1>
       <p className="dek">
-        In 2021, this page&apos;s predecessor charted the steepest rise in American overdose deaths
-        ever recorded. Five years later the curve has bent the other way — and fallen faster than it
-        ever climbed.
+        American overdose deaths climbed for a decade, surged through the pandemic, and peaked in
+        2023 at levels nobody thought would ever fall. Then the curve bent the other way — and has
+        now dropped faster than it ever climbed.
       </p>
       <div className="rule" />
       <p className="byline">
-        <span>
-          By <b>Uma</b> — a replication of{" "}
-          <a href="https://observablehq.com/@uma/drug-deaths">Drug Overdose Deaths during COVID-19</a>{" "}
-          (Aug 2021)
-        </span>
+        <span>By <b>Uma</b></span>
         <span>
           Data through <b>{data ? ymLabel(data.meta.dataThrough) : "…"}</b> · CDC/NCHS National Vital
           Statistics System
@@ -73,29 +69,26 @@ function Article() {
           <h2>Background</h2>
           <p className="kicker">Where this page comes from</p>
           <p>
-            In August 2021, the CDC had just released preliminary numbers showing what the pandemic
-            did to drug overdose deaths in the United States. The original{" "}
-            <a href="https://observablehq.com/@uma/drug-deaths">Observable notebook</a> — written as
-            the numbers were still climbing — charted a surge that the{" "}
+            In 2020, drug overdose deaths in the United States rose faster than at any point on
+            record. The{" "}
             <a href="https://www.nytimes.com/interactive/2021/07/14/upshot/drug-overdose-deaths.html">
               New York Times
             </a>{" "}
-            called the largest one-year increase ever recorded: deaths up nearly 30% in 2020, past
-            93,000, with fentanyl driving lines upward in almost every state.
+            called it the largest one-year increase ever measured: deaths up nearly 30% that year,
+            past 93,000, with fentanyl driving the line upward in almost every state. It looked,
+            at the time, like the start of a runaway crisis.
           </p>
           <p>
-            This page re-runs that analysis in 2026, against the same dataset: the National Vital
-            Statistics System&apos;s{" "}
+            This page tracks that story against the National Vital Statistics System&apos;s{" "}
             <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">
               provisional drug overdose death counts
             </a>
-            . Every count is a <em>12-month-ending</em> total — the number of deaths in the year
-            ending that month — so each point already smooths a full year of data, and monthly
-            values cannot be summed into annual ones. The replication keeps the original&apos;s
-            cleaning steps and chart forms, and extends them to what the data shows now.
+            , updated monthly. Every count is a <em>12-month-ending</em> total — the number of
+            deaths in the year ending that month — so each point already smooths a full year of
+            data, and monthly values cannot be summed into annual ones.
           </p>
           <p>
-            What it shows now is a story the 2021 notebook could not have predicted. Deaths kept
+            What the data shows now is a story few would have predicted in 2021. Deaths kept
             rising for two more years, plateaued near 112,000, and then — beginning in the fall of
             2023 — fell for thirty consecutive 12-month periods, the longest and steepest decline
             ever recorded in this data.
@@ -139,10 +132,8 @@ function Article() {
           <h2>The national curve</h2>
           <p className="kicker">Rise, surge, peak, reversal</p>
           <p>
-            The chart the original notebook led with — national 12-month-ending deaths — now has a
-            shape nobody drew in 2021. The pandemic surge that the notebook documented in its final
-            months turned out to be the middle of the story, not the end. A red marker shows where
-            the original data stopped.
+            National 12-month-ending deaths trace a shape nobody would have guessed from the 2020
+            surge alone: the pandemic spike turned out to be the middle of the story, not the end.
           </p>
         </div>
         <div className="wide">
@@ -155,7 +146,7 @@ function Article() {
               of falling 12-month-ending death counts since the autumn of 2023 — every single period
               in the current file (the windows overlap, so read this as one long two-and-a-half-year
               slide, not thirty independent data points). The U.S. is back to the level of mid-2019,
-              just before the COVID surge this project was born to chart.
+              just before the pandemic surge began.
             </p>
           </div>
           <p>
@@ -173,10 +164,10 @@ function Article() {
       <section id="drugs" className="section">
         <div className="prose">
           <h2>What people are dying from</h2>
-          <p className="kicker">New analysis — the 2021 notebook couldn&apos;t see this</p>
+          <p className="kicker">Drug-specific detail, jurisdiction by jurisdiction</p>
           <p>
-            In 2021, drug-specific detail was available for only 42 jurisdictions; today it covers
-            all but one. The class-level series show that the reversal is not one story but
+            Drug-specific detail now covers every jurisdiction but one. The class-level series
+            show that the reversal is not one story but
             several. Deaths involving synthetic opioids — overwhelmingly illicit fentanyl — have
             fallen by more than half from their peak. Heroin has all but vanished from American
             death certificates: from over 16,000 deaths a year in 2017 to under 2,000 now, an
@@ -254,10 +245,10 @@ function Article() {
           <h2>Where the reversal is happening</h2>
           <p className="kicker">Every state fell from its peak — not every state is still falling</p>
           <p>
-            The original notebook&apos;s tile map showed December 2020 against December 2019: red
-            almost everywhere, deaths rising in all but two states. The same map today is mostly
-            blue. But not uniformly — and that&apos;s the newest story in this data. While the East
-            Coast states that were hit hardest are seeing declines of 25% or more, a cluster in the
+            A tile map of December 2020 against December 2019 would have shown red almost
+            everywhere, deaths rising in all but two states. The same map today is mostly blue.
+            But not uniformly — and that&apos;s the newest story in this data. While the East Coast
+            states that were hit hardest are seeing declines of 25% or more, a cluster in the
             Mountain West has turned red again: New Mexico (+27%), Colorado (+14%), and Arizona
             (+8%) are all clearly above their level of a year ago. The Dakotas print increases too,
             though their counts are small enough that percentages jump around.
@@ -270,10 +261,10 @@ function Article() {
         </div>
         <div className="prose">
           <p>
-            The index chart above — a direct replication of the original&apos;s — makes the
-            geographic spread visible in one frame: set the reference to June 2023 and nearly every
-            line dives; set it to January 2015 and you can see each state&apos;s full epidemic
-            multiple, West Virginia and the fentanyl-belt states towering over the rest.
+            The index chart above makes the geographic spread visible in one frame: set the
+            reference to June 2023 and nearly every line dives; set it to January 2015 and you can
+            see each state&apos;s full epidemic multiple, West Virginia and the fentanyl-belt
+            states towering over the rest.
           </p>
         </div>
       </section>
@@ -284,14 +275,12 @@ function Article() {
           <h2>Every state, year by year</h2>
           <p className="kicker">Small multiples — isolate the years, compare the changes</p>
           <p>
-            The original notebook&apos;s geofacet compared exactly two years, 2019 against 2020,
-            because that was the whole story then. With eleven years on the books the comparison
-            deserves both generality and discipline: the bar panels show each state&apos;s
-            year-over-year percent change for every calendar year, and the trace panels let you
-            overlay any years you choose (2019 vs. 2020 vs. 2024 vs. 2025 by default — the
-            original&apos;s comparison, plus the reversal&apos;s). What emerges: 2020 was red
-            nearly everywhere at once, but the recovery is staggered — the East turned blue in
-            2023, the West a year or more later, and a few Mountain states haven&apos;t turned yet.
+            With eleven years on the books, a single before/after comparison undersells it: the bar
+            panels show each state&apos;s year-over-year percent change for every calendar year,
+            and the trace panels let you overlay any years you choose (2019 vs. 2020 vs. 2024 vs.
+            2025 by default). What emerges: 2020 was red nearly everywhere at once, but the
+            recovery is staggered — the East turned blue in 2023, the West a year or more later,
+            and a few Mountain states haven&apos;t turned yet.
           </p>
         </div>
         <div className="wide">
@@ -302,14 +291,13 @@ function Article() {
       {/* ------------------------------------------------------ explorer */}
       <section id="explorer" className="section">
         <div className="prose">
-          <h2>Every state</h2>
-          <p className="kicker">The original&apos;s exploration dashboard, rebuilt</p>
+          <h2>State explorer</h2>
+          <p className="kicker">Pick a jurisdiction, see everything about it</p>
           <p>
             Pick any jurisdiction — including Washington D.C., New York City (reported separately
             from New York State), and, new since May 2026, Puerto Rico. The panels update
-            everything: the full trend, the last three years month-by-month (the original&apos;s
-            2019-vs-2020 comparison, generalized), overdose deaths as a share of all deaths, and
-            the drug-class breakdown where data quality permits.
+            everything: the full trend, the last three years month-by-month, overdose deaths as a
+            share of all deaths, and the drug-class breakdown where data quality permits.
           </p>
         </div>
         <div className="wide">
@@ -321,32 +309,30 @@ function Article() {
       <section id="methods" className="section">
         <div className="prose">
           <h2>A note on the data</h2>
-          <p className="kicker">What changed between 2021 and 2026</p>
+          <p className="kicker">What to know before you trust a number here</p>
           <p>
-            Replicating a five-year-old analysis means checking whether the ground shifted
-            underneath it. The dataset (
-            <a href="https://data.cdc.gov/d/xkb8-kh2a">xkb8-kh2a</a>) still updates monthly with
-            the same twelve columns and the same indicator labels, and the same three
-            data-quality rules — but several things changed that affect comparisons:
+            The dataset (<a href="https://data.cdc.gov/d/xkb8-kh2a">xkb8-kh2a</a>) updates monthly
+            with twelve columns, a fixed set of indicator labels, and three data-quality rules
+            NCHS applies before publishing a jurisdiction-period. A few things about the current
+            file are worth knowing before reading too much into any single number:
           </p>
           <ul>
             <li>
-              <b>The reporting lag was cut from six months to four</b> in early 2022, so the
-              freshest period here (Feb 2026) is closer to real time than 2021 readers ever got.
+              <b>The reporting lag is four months.</b> Deaths take time to certify and code, so
+              the freshest period here (Feb 2026) reflects deaths that had time to be finalized —
+              not deaths that happened four months ago.
             </li>
             <li>
-              <b>Predicted counts are rebuilt on newer final data.</b> The adjustment for
-              reporting delay is now fit on final 2024 data (it was fit on 2019 data in 2021), and
-              estimates for 2015–2024 are anchored to final files. The provisional tail is
-              short: reported and predicted differ by about 1.6% in the latest period.
+              <b>Predicted counts adjust for that lag.</b> The adjustment model is fit on final
+              2024 data, and estimates for 2015–2024 are anchored to final files. The provisional
+              tail is short: reported and predicted differ by about 1.6% nationally in the latest
+              period.
             </li>
             <li>
-              <b>Drug-specific reporting expanded from 42 to 52 jurisdictions.</b> Ten states that
-              lacked quality drug-specificity in 2021 (including Pennsylvania and Michigan) now
-              report, with history backfilled to 2015. Only Louisiana is still excluded entirely;
-              Florida, North Carolina, North Dakota, Nevada, and Oregon fail quality criteria for
-              the most recent period. NCHS still warns against comparing drug-specific counts
-              across jurisdictions.
+              <b>Drug-specific reporting covers 52 of 54 jurisdictions.</b> Only Louisiana is
+              excluded entirely; Florida, North Carolina, North Dakota, Nevada, and Oregon fail
+              quality criteria for the most recent period. NCHS warns against comparing
+              drug-specific counts across jurisdictions.
             </li>
             <li>
               <b>Puerto Rico was added in May 2026</b>, backfilled to 2015 — and is <em>not</em>{" "}
@@ -359,10 +345,10 @@ function Article() {
             </li>
           </ul>
           <p>
-            Standing caveats carry over from the original: these are provisional counts by{" "}
-            <em>jurisdiction of occurrence</em>; they will not match final, residence-based annual
-            totals (final 2024: 79,384 vs. 81,313 provisional-predicted); counts under 10 are
-            suppressed; and 12-month-ending windows overlap, so never sum them.
+            Standing caveats: these are provisional counts by <em>jurisdiction of occurrence</em>;
+            they will not match final, residence-based annual totals (final 2024: 79,384 vs.
+            81,313 provisional-predicted); counts under 10 are suppressed; and 12-month-ending
+            windows overlap, so never sum them.
           </p>
           <p className="kicker" style={{ marginTop: "2em" }}>How this analysis guards against the data&apos;s traps</p>
           <ul>
@@ -399,12 +385,8 @@ function Article() {
             </li>
           </ul>
           <p className="footnote">
-            Pipeline: Python replaces the original&apos;s R (
-            <a href="https://static-uma.vercel.app/nvss-drug-deaths">RMarkdown workbook</a>), with
-            the same steps — month recode, date formatting, year-over-year change, drug-to-total
-            ratio — plus the new peak and drug-class artifacts. Charts are D3 in React; the tile
-            map, index chart, and dashboards replicate the original&apos;s Observable Plot and D3
-            cells. Sources: NCHS{" "}
+            Pipeline: Python (month recode, date formatting, year-over-year change, drug-to-total
+            ratio, peak and drug-class artifacts). Charts are D3 in React. Sources: NCHS{" "}
             <a href="https://www.cdc.gov/nchs/products/databriefs/db549.htm">Data Brief 549</a>{" "}
             (final 2024),{" "}
             <a href="https://www.cdc.gov/nchs/pressroom/releases/20260513.htm">

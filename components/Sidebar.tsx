@@ -44,10 +44,6 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="foot">
-        A 2026 replication of the 2021 notebook{" "}
-        <a href="https://observablehq.com/@uma/drug-deaths">Drug Overdose Deaths during COVID-19</a>.
-        <br />
-        <br />
         Data: CDC/NCHS <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">VSRR provisional counts</a>
       </div>
     </aside>

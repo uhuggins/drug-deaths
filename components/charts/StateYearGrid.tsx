@@ -14,11 +14,12 @@ const CLAMP = 40; // % — shared scale cap for the bar panels
 const TRACE_SLOTS = ["var(--ink-2)", "var(--surge)", "var(--accent)", "var(--cool)"];
 const ALL_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 const DEFAULT_TRACE_YEARS = [2019, 2020, 2024, 2025];
+const COLLAPSED_ROWS = 2;
 
 /**
- * Small multiples of every jurisdiction — the original notebook's geofacet
- * idea, generalized: isolate calendar years and compare percent changes.
- * All values are predicted (delay-adjusted) counts.
+ * Small multiples of every jurisdiction, geofacet-style: isolate calendar
+ * years and compare percent changes. All values are predicted (delay-adjusted)
+ * counts.
  */
 export default function StateYearGrid() {
   const data = useData();
@@ -27,6 +28,7 @@ export default function StateYearGrid() {
   const [mode, setMode] = useState<Mode>("bars");
   const [years, setYears] = useState<number[]>(DEFAULT_TRACE_YEARS);
   const [tip, setTip] = useState<TooltipState | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const model = useMemo(() => {
     if (!data || !width) return null;
@@ -73,6 +75,9 @@ export default function StateYearGrid() {
   const pw = width ? (width - (cols - 1) * 12) / cols : 0;
   const PH = 96;
   const HEAD = 34;
+  const collapsedCount = cols * COLLAPSED_ROWS;
+  const shown = model && !expanded ? model.panels.slice(0, collapsedCount) : model?.panels;
+  const hiddenCount = model ? model.panels.length - collapsedCount : 0;
 
   const toggleYear = (y: number) =>
     setYears((cur) => {
@@ -114,7 +119,7 @@ export default function StateYearGrid() {
   return (
     <ChartFrame
       title="Every state, year by year"
-      subtitle={
+      infoText={
         mode === "bars"
           ? "Year-over-year percent change in each calendar year (December-ending 12-month counts, delay-adjusted). Red bars up, blue bars down; the shared scale is capped at ±40% — capped bars carry a notch."
           : "12-month-ending counts by calendar month for the years you select (up to four). Y-scales differ by state."
@@ -144,12 +149,10 @@ export default function StateYearGrid() {
       }
       table={table}
       source={
-        <>
-          <span>
-            † fewer than ~250 deaths/year — percent changes are volatile. Click a panel to open that
-            state below. 2026 traces are partial (through Feb).
-          </span>
-        </>
+        <span>
+          † fewer than ~250 deaths/year — percent changes are volatile. Click a panel to open that
+          state below. 2026 traces are partial (through Feb).
+        </span>
       }
     >
       {mode === "traces" && model && (
@@ -165,7 +168,7 @@ export default function StateYearGrid() {
       <div ref={ref} style={{ position: "relative" }}>
         {model && (
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 12 }}>
-            {model.panels.map((p) => (
+            {shown!.map((p) => (
               <StatePanel
                 key={p.s}
                 panel={p}
@@ -179,6 +182,13 @@ export default function StateYearGrid() {
                 rootRef={ref}
               />
             ))}
+          </div>
+        )}
+        {model && hiddenCount > 0 && (
+          <div style={{ textAlign: "center", marginTop: 14 }}>
+            <button className="btn" onClick={() => setExpanded((e) => !e)}>
+              {expanded ? "Show fewer states" : `Show all ${model.panels.length} states (+${hiddenCount})`}
+            </button>
           </div>
         )}
         <Tooltip tip={tip} width={width} />

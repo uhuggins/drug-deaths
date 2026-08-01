@@ -5,12 +5,16 @@ import { curveMonotoneX, line, max, scaleLinear, scaleUtc, utcYear } from "d3";
 import { useData } from "@/components/DataProvider";
 import ChartFrame from "@/components/ui/ChartFrame";
 import { useMeasure } from "@/components/ui/useMeasure";
-import { fmtInt, ymShort, ymToDate } from "@/lib/format";
+import { ymShort, ymToDate } from "@/lib/format";
 
-const H = 430;
-const M = { top: 30, right: 24, bottom: 46, left: 46 };
+const CURVE_H = 260;
+const M = { top: 20, right: 24, bottom: 8, left: 46 };
+// federal COVID-19 public health emergency window (Jan 31, 2020 – May 11, 2023)
+const PANDEMIC_START = "2020-01";
+const PANDEMIC_END = "2023-05";
 
 type Cat = "federal" | "state" | "supply" | "treatment";
+const CATS: Cat[] = ["federal", "state", "supply", "treatment"];
 
 const CAT_META: Record<Cat, { label: string; color: string }> = {
   federal: { label: "Federal policy", color: "var(--accent)" },
@@ -46,10 +50,22 @@ const EVENTS: Ev[] = [
   { ym: "2025-07", cat: "federal", title: "HALT Fentanyl Act", detail: "Signed July 17, 2025: fentanyl-related substances moved permanently to Schedule I." },
 ];
 
+const eventKey = (e: Ev) => e.ym + e.title;
+
 export default function EventsTimeline() {
   const data = useData();
   const { ref, width } = useMeasure();
-  const [active, setActive] = useState<number | null>(null);
+  const [hidden, setHidden] = useState<Set<Cat>>(new Set());
+  const [active, setActive] = useState<string | null>(null);
+
+  const toggleCat = (c: Cat) =>
+    setHidden((cur) => {
+      const next = new Set(cur);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      // never allow hiding every category — that leaves a blank chart
+      return next.size === CATS.length ? cur : next;
+    });
 
   const model = useMemo(() => {
     if (!data || !width) return null;
@@ -58,133 +74,238 @@ export default function EventsTimeline() {
     const x = scaleUtc().domain([dates[0], dates[dates.length - 1]]).range([M.left, width - M.right]);
     const y = scaleLinear()
       .domain([0, (max(odPred, (d) => d ?? 0) ?? 0) * 1.08])
-      .range([H - M.bottom, M.top]);
+      .range([CURVE_H - M.bottom, M.top]);
     const path = line<number>()
       .defined((i) => odPred[i] != null)
       .x((i) => x(dates[i]))
       .y((i) => y(odPred[i]!))
       .curve(curveMonotoneX)(months.map((_, i) => i));
-    const events = EVENTS.map((e) => {
-      const mi = months.indexOf(e.ym);
-      return { ...e, mi, ex: x(ymToDate(e.ym)), ey: mi >= 0 && odPred[mi] != null ? y(odPred[mi]!) : null };
-    });
-    return { months, odPred, dates, x, y, path, events };
-  }, [data, width]);
+
+    const events = EVENTS.filter((e) => !hidden.has(e.cat))
+      .map((e) => {
+        const mi = months.indexOf(e.ym);
+        const v = mi >= 0 ? odPred[mi] : null;
+        const ey = v != null ? y(v) : CURVE_H - M.bottom;
+        return { ...e, ex: x(ymToDate(e.ym)), ey };
+      })
+      .sort((a, b) => a.ex - b.ex);
+
+    return { months, dates, x, y, path, events };
+  }, [data, width, hidden]);
+
+  const visibleEvents = useMemo(() => EVENTS.filter((e) => !hidden.has(e.cat)), [hidden]);
+
+  const table = () => (
+    <div className="table-wrap">
+      <table className="data">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Category</th>
+            <th scope="col">Event</th>
+            <th scope="col">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EVENTS.map((e) => (
+            <tr key={e.ym + e.title}>
+              <td>{ymShort(e.ym)}</td>
+              <td>{CAT_META[e.cat].label}</td>
+              <td>{e.title}</td>
+              <td style={{ textAlign: "left", whiteSpace: "normal" }}>{e.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <ChartFrame
       title="Events along the curve"
-      subtitle="Sixteen policy, supply, and treatment milestones, placed on the national 12-month-ending curve (delay-adjusted). Hover or tap an event to locate it. Placement shows timing, not causation."
+      subtitle="Policy, supply, and treatment milestones against the national 12-month-ending curve (delay-adjusted). Click a category to show or hide it, or an event below to locate it. Placement shows timing, not causation."
+      table={table}
       source={
-        <>
-          <span>
-            Dates verified against congress.gov, FDA/DEA announcements, UNODC, and Oregon court records, July 2026.
-          </span>
-        </>
+        <span>Dates verified against congress.gov, FDA/DEA announcements, UNODC, and Oregon court records, July 2026.</span>
       }
     >
-      {/* legend */}
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12.5, fontFamily: "var(--sans)", color: "var(--ink-2)" }}>
-        {(Object.keys(CAT_META) as Cat[]).map((c) => (
-          <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 10, height: 10, borderRadius: 5, background: CAT_META[c].color, display: "inline-block" }} />
-            {CAT_META[c].label}
-          </span>
-        ))}
+      {/* legend — doubles as a category filter */}
+      <div role="group" aria-label="Filter by category" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+        {CATS.map((c) => {
+          const on = !hidden.has(c);
+          return (
+            <button
+              key={c}
+              className="btn"
+              aria-pressed={on}
+              onClick={() => toggleCat(c)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                opacity: on ? 1 : 0.45,
+                borderColor: on ? CAT_META[c].color : "var(--border)",
+              }}
+            >
+              <span style={{ width: 9, height: 9, borderRadius: 5, background: CAT_META[c].color, display: "inline-block" }} />
+              {CAT_META[c].label}
+            </button>
+          );
+        })}
       </div>
 
+      {/* the curve, with full-height event lines and a pandemic plot band */}
       <div ref={ref}>
         {model && (
-          <svg width={width} height={H} role="img" aria-label="U.S. overdose-death curve annotated with policy and supply events.">
-            {model.y.ticks(4).map((t) => (
+          <svg width={width} height={CURVE_H} role="img" aria-label="U.S. overdose-death curve with full-height marker lines for each policy or supply event, at its true position on the curve, and a shaded band for the COVID-19 public health emergency.">
+            {/* pandemic plot band, behind everything */}
+            <rect
+              x={model.x(ymToDate(PANDEMIC_START))}
+              y={M.top}
+              width={Math.max(0, model.x(ymToDate(PANDEMIC_END)) - model.x(ymToDate(PANDEMIC_START)))}
+              height={CURVE_H - M.top - M.bottom}
+              fill="var(--muted)"
+              opacity={0.1}
+            />
+            <text
+              x={(model.x(ymToDate(PANDEMIC_START)) + model.x(ymToDate(PANDEMIC_END))) / 2}
+              y={M.top + 12}
+              textAnchor="middle"
+              fill="var(--muted)"
+              fontSize={10.5}
+              fontWeight={600}
+              style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+            >
+              COVID-19 emergency
+            </text>
+
+            {model.y.ticks(3).map((t) => (
               <g key={t}>
                 <line className="gridline" x1={M.left} x2={width - M.right} y1={model.y(t)} y2={model.y(t)} />
-                <text x={M.left - 8} y={model.y(t)} dy="0.32em" textAnchor="end" fill="var(--muted)" fontSize={11.5}>
+                <text x={M.left - 8} y={model.y(t)} dy="0.32em" textAnchor="end" fill="var(--muted)" fontSize={11}>
                   {t === 0 ? "0" : `${t / 1000}k`}
                 </text>
               </g>
             ))}
             {model.x.ticks(utcYear.every(1)!).map((d) => (
-              <text key={+d} x={model.x(d)} y={H - M.bottom + 16} textAnchor="middle" fill="var(--muted)" fontSize={11.5}>
-                {String(d.getUTCFullYear()).slice(2)}
-              </text>
+              <g key={+d}>
+                <line className="gridline" x1={model.x(d)} x2={model.x(d)} y1={M.top} y2={CURVE_H - M.bottom} strokeDasharray="2 3" opacity={0.4} />
+                <text x={model.x(d)} y={CURVE_H - M.bottom + 16} textAnchor="middle" fill="var(--muted)" fontSize={10.5}>
+                  {String(d.getUTCFullYear()).slice(2)}
+                </text>
+              </g>
             ))}
-            <line x1={M.left} x2={width - M.right} y1={H - M.bottom} y2={H - M.bottom} stroke="var(--baseline)" />
 
-            <path d={model.path ?? undefined} fill="none" stroke="var(--ink-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" opacity={0.85} />
-
-            {/* event markers on a rail below the axis */}
-            {model.events.map((e, i) => {
-              const isActive = active === i;
+            {/* full-height marker line for each event, from the axis up to the curve */}
+            {model.events.map((e) => {
+              const key = eventKey(e);
+              const isActive = active === key;
               return (
-                <g key={e.ym + e.title}>
-                  {isActive && e.ey != null && (
-                    <>
-                      <line x1={e.ex} x2={e.ex} y1={M.top} y2={H - M.bottom} stroke={CAT_META[e.cat].color} strokeWidth={1.5} />
-                      <circle cx={e.ex} cy={e.ey} r={5} fill={CAT_META[e.cat].color} stroke="var(--surface)" strokeWidth={2} />
-                      <text
-                        x={Math.min(Math.max(e.ex, M.left + 120), width - M.right - 120)}
-                        y={M.top - 10}
-                        textAnchor="middle"
-                        fontSize={12}
-                        fontWeight={700}
-                        fill="var(--ink)"
-                      >
-                        {ymShort(e.ym)} — {e.title}
-                      </text>
-                    </>
-                  )}
-                  <circle
-                    cx={e.ex}
-                    cy={H - M.bottom + 32}
-                    r={isActive ? 7 : 5}
-                    fill={CAT_META[e.cat].color}
-                    stroke="var(--surface)"
-                    strokeWidth={2}
-                    style={{ cursor: "pointer" }}
-                    tabIndex={0}
-                    aria-label={`${ymShort(e.ym)}: ${e.title}`}
-                    onPointerEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onPointerLeave={() => setActive((a) => (a === i ? null : a))}
+                <g
+                  key={key}
+                  style={{ cursor: "pointer" }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${ymShort(e.ym)}: ${e.title}. ${e.detail}`}
+                  onPointerEnter={() => setActive(key)}
+                  onFocus={() => setActive(key)}
+                  onPointerLeave={() => setActive((a) => (a === key ? null : a))}
+                >
+                  {/* generous invisible hit target, since the line itself is thin */}
+                  <rect x={e.ex - 8} y={M.top} width={16} height={CURVE_H - M.top - M.bottom} fill="transparent" />
+                  <line
+                    x1={e.ex}
+                    x2={e.ex}
+                    y1={M.top}
+                    y2={CURVE_H - M.bottom}
+                    stroke={CAT_META[e.cat].color}
+                    strokeWidth={isActive ? 2 : 1}
+                    opacity={isActive ? 0.9 : 0.4}
                   />
                 </g>
+              );
+            })}
+
+            <path d={model.path ?? undefined} fill="none" stroke="var(--ink-2)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" opacity={0.9} />
+
+            {/* dot marking each event's true position on the curve, drawn on top */}
+            {model.events.map((e) => {
+              const key = eventKey(e);
+              const isActive = active === key;
+              return (
+                <circle
+                  key={`d${key}`}
+                  cx={e.ex}
+                  cy={e.ey}
+                  r={isActive ? 5 : 3.5}
+                  fill={CAT_META[e.cat].color}
+                  stroke="var(--surface)"
+                  strokeWidth={1.5}
+                  pointerEvents="none"
+                />
               );
             })}
           </svg>
         )}
       </div>
 
-      {/* event list — the always-reachable twin of the hover layer */}
+      {/* chronological event list — every entry always visible, no hidden hover-only content */}
       <div
+        role="list"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
-          gap: "2px 24px",
-          marginTop: 8,
-          fontFamily: "var(--sans)",
+          gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+          gap: 3,
+          marginTop: 4,
+          paddingTop: 12,
+          borderTop: "1px solid var(--grid)",
         }}
       >
-        {model?.events.map((e, i) => (
-          <div
-            key={e.ym + e.title}
-            onPointerEnter={() => setActive(i)}
-            onPointerLeave={() => setActive((a) => (a === i ? null : a))}
-            style={{
-              padding: "7px 8px",
-              borderRadius: 6,
-              background: active === i ? "var(--page)" : "transparent",
-              borderLeft: `3px solid ${CAT_META[e.cat].color}`,
-              marginBottom: 6,
-            }}
-          >
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)" }}>
-              <span style={{ color: "var(--ink-2)", fontWeight: 600 }}>{ymShort(e.ym)} · </span>
-              {e.title}
+        {visibleEvents.map((e) => {
+          const key = eventKey(e);
+          const isActive = active === key;
+          return (
+            <div
+              key={key}
+              role="listitem"
+              tabIndex={0}
+              onPointerEnter={() => setActive(key)}
+              onFocus={() => setActive(key)}
+              onPointerLeave={() => setActive((a) => (a === key ? null : a))}
+              style={{
+                display: "flex",
+                gap: 8,
+                padding: "6px 8px",
+                borderRadius: 6,
+                cursor: "default",
+                background: isActive ? "var(--page)" : "transparent",
+                fontFamily: "var(--sans)",
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  background: CAT_META[e.cat].color,
+                  flex: "none",
+                  marginTop: 5,
+                }}
+              />
+              <div>
+                <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                  <span style={{ fontWeight: 700, color: "var(--ink)" }}>{ymShort(e.ym)}</span>{" "}
+                  <span style={{ color: isActive ? "var(--ink)" : "var(--ink-2)", fontWeight: isActive ? 600 : 400 }}>
+                    {e.title}
+                  </span>
+                </div>
+                {isActive && (
+                  <div style={{ fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5, marginTop: 2 }}>{e.detail}</div>
+                )}
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: "var(--ink-2)", lineHeight: 1.5 }}>{e.detail}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </ChartFrame>
   );
